@@ -1,6 +1,8 @@
 # Adaptive Learning Platform
 
-> Live demo: _not deployed yet — see [Deployment](#deployment) for the plan._
+> **Live demo:** https://adaptive-learning-platform-dun.vercel.app (demo login: `demo@example.com` / `password123`)
+> **API:** https://backend-production-e307.up.railway.app/docs
+> **Repo:** https://github.com/sunnyrishy/adaptive-learning-platform
 
 A personalized practice tool, in the spirit of IXL: students answer skill-based questions and a mastery engine adjusts difficulty after every single answer, aiming to keep each student in their own "challenging but winnable" zone.
 
@@ -198,8 +200,19 @@ pytest tests/test_mastery_engine.py -v
 
 ## Deployment
 
-- **Frontend** → Vercel, pointed at `/frontend`, with `NEXT_PUBLIC_API_URL` set to the deployed backend URL.
-- **Backend + Postgres** → Railway or Render, using `backend/requirements.txt`, with `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET_KEY`, and `CORS_ORIGINS` (the deployed frontend origin) set as environment variables. Run `alembic upgrade head` and `python seed.py` once against the deployed database.
-- **Redis** → Upstash free tier, its connection string becomes `REDIS_URL`.
+Currently deployed as:
 
-None of this is wired up yet — it needs real accounts on those platforms, which is a step for whoever owns this repo to do by hand rather than something that can be automated away.
+- **Frontend** → Vercel, `NEXT_PUBLIC_API_URL` pointed at the Railway backend.
+- **Backend** → Railway, deployed via `backend/Procfile` (`alembic upgrade head && uvicorn ...` on every deploy), `DATABASE_URL`/`REDIS_URL`/`JWT_SECRET_KEY`/`CORS_ORIGINS` set as service variables. `DATABASE_URL` references the Postgres service over Railway's private network.
+- **Postgres** → a Railway Postgres service in the same project.
+- **Redis** → Upstash free tier, connected over TLS (`rediss://`).
+
+To redeploy after changes:
+
+```bash
+# backend
+cd backend && npx @railway/cli up --service backend --ci
+
+# frontend
+cd frontend && npx vercel --prod --yes
+```
